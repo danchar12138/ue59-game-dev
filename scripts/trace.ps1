@@ -4,7 +4,8 @@ param([Parameter(Mandatory)][object[]]$Samples,
  [Parameter(Mandatory)][double]$MaxGap,
  [Parameter(Mandatory)][double]$MaxSpeed,
  [Parameter(Mandatory)][double]$MinDuration,
- [Parameter(Mandatory)][double]$MinSpan)
+ [Parameter(Mandatory)][double]$MinSpan,
+ [switch]$RequireFrames)
 $ErrorActionPreference='Stop'
 foreach($limit in $MaxGap,$MaxSpeed,$MinDuration,$MinSpan){
  if($limit -lt 0 -or [double]::IsNaN($limit) -or [double]::IsInfinity($limit)){throw 'Invalid trace limits'}
@@ -13,6 +14,13 @@ if($Samples.Count -lt 2 -or !$MaxGap -or !$MinDuration){throw 'Insufficient inte
 $peak=0.;$at=0;$span=0.;$gap=0.
 for($i=0;$i -lt $Samples.Count;$i++){
  $s=$Samples[$i]
+ if($RequireFrames){
+  $frame=$s.frame
+  if($frame -is [array] -or [string]$frame -notmatch '\A[0-9]+\z'){throw "Invalid frame at $i"}
+  $frame=[long]$frame
+  if($i -and ($frame -le $previousFrame -or $frame-$previousFrame -ne 1)){throw "Frame discontinuity at $i"}
+  $previousFrame=$frame
+ }
  $p=[double[]]::new(4)
  $j=0
  foreach($key in 't','x','y','z'){
