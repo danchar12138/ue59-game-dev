@@ -8,18 +8,14 @@ $project=& "$skill/scripts/new.ps1" -Directory "$root/Tide" -Name Tide -Engine $
 Copy-Item "$PSScriptRoot/Tide.*" "$root/Tide/Source/Tide"
 Add-Content "$root/Tide/Config/DefaultEngine.ini" 'GlobalDefaultGameMode=/Script/Tide.TideMode' -Encoding ascii
 & "$skill/scripts/ue.ps1" $project build -Engine $tools.Engine -Sdk $tools.AutoSDK *> "$root/build.log"
-$exe="$($tools.Engine)/Engine/Binaries/Win64/UnrealEditor-Cmd.exe"
+$options=@{Project=$project;Engine=$tools.Engine}
 $saved="$root/Tide/Saved"
-$prefix="`"$project`" -game"
 if($Package){
  & "$skill/scripts/ue.ps1" $project package -Engine $tools.Engine -Sdk $tools.AutoSDK -Archive "$root/Dist" *> "$root/package.log"
- $exe="$root/Dist/Windows/Tide/Binaries/Win64/Tide.exe"
+ $options=@{Executable="$root/Dist/Windows/Tide/Binaries/Win64/Tide.exe"}
  $saved="$root/Dist/Windows/Tide/Saved"
- $prefix=''
 }
-$log="$root/play.log"
-$p=Start-Process $exe -ArgumentList "$prefix -TideQA -RenderOffscreen -ResX=1280 -ResY=720 -ForceRes -NoSplash -NoP4 -Unattended -NoLiveCoding -NoPause -NoSound -abslog=`"$log`"" -WindowStyle Hidden -PassThru
-if(!$p.WaitForExit(180000)){throw "Timeout pid $($p.Id)"}
-if($p.ExitCode -or !(Select-String -LiteralPath $log -SimpleMatch TIDE_PASS) -or (Select-String -LiteralPath $log -Pattern ': Error:|Fatal error|TIDE_FAIL|Ensure condition failed') -or @(Select-String -LiteralPath $log -SimpleMatch 'TIDE_STEP ').Count -ne 7){throw "QA failed, see $log"}
-foreach($i in 0,4){Copy-Item -LiteralPath "$saved/Tide$i.png" -Destination $root}
+$expected=@('0 state=0 moves=0','1 state=7 moves=1','2 state=0 moves=0','3 state=3 moves=1','4 state=5 moves=2','5 state=5 moves=2','6 state=0 moves=0')
+& "$skill/scripts/playtest.ps1" @options -Scenario -TideQA -Event TIDE_STEP -Complete TIDE_PASS -Expected $expected -Artifacts "$saved/Tide0.png","$saved/Tide4.png" -Work "$root/QA" | Out-Null
+foreach($file in 'play.log','Tide0.png','Tide4.png'){Copy-Item -LiteralPath "$root/QA/$file" -Destination $root}
 'TIDE_TEST_OK'

@@ -1,4 +1,4 @@
-# UE59 Game Dev v0.6.0
+# UE59 Game Dev v0.7.0
 
 [版本差异](CHANGELOG.md) · [正式发行版](https://github.com/danchar12138/ue59-game-dev/releases/latest)
 
@@ -30,6 +30,10 @@
 
 自然语言安装由有文件权限的代理下载、检查、放置技能目录。安装 Skill 不会自动安装 UE，也不代表已执行构建测试。
 
+## 从短愿望到成品
+
+入口只保留全局取舍和按需索引。创作时先确定作品独特的玩家决定，再用实际操作与画面检验它，扩展到完整的内容变化和结尾。新作可用[创作方法](references/creative.md)，已有工程按影响范围选择[玩法回归](references/gameplay.md)、[媒体检查](references/acceptance.md)或[交付复验](references/delivery.md)。技术样本只用于测试生产工具。成品质量需要针对具体作品逐项证实。
+
 ## 按愿望选择验证路线
 
 纯视觉或性能任务可以直接描述镜头、时长、目标硬件和禁项。代理按[场景与性能流程](references/benchmark.md)选择代表镜头、复测高负载片段并区分固定步长预览与实时成绩。已有合格逐帧记录可直接分析，无需重新打包。普通玩法开发沿用输入与状态回归。
@@ -55,7 +59,9 @@
 
 ```powershell
 $lab = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
-./tests/version.ps1 v0.6.0
+./tests/version.ps1 v0.7.0
+./tests/context.ps1
+./tests/delivery.ps1 -Work "$lab/delivery"
 ./tests/benchmark.ps1 -Work "$lab/benchmark"
 ./tests/update.ps1 -Work "$lab/update"
 ./tests/preflight.ps1 -Work "$lab/preflight"
@@ -63,6 +69,7 @@ $lab = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
 ./tests/run.ps1 -Work "$lab/scene" -Package
 ./tests/review.ps1 -Clip "$lab/scene/standalone/motion.mp4" -Work "$lab/review"
 ./examples/tide/run.ps1 -Work "$lab/game" -Package
+./tests/playtest.ps1 -Archive "$lab/game/Dist" -Work "$lab/route"
 ./examples/orchard/run.ps1 -Work "$lab/farm" -Package
 ```
 
