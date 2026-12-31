@@ -15,3 +15,7 @@
 *.fbx
 *.mp4
 .env*
+/examples/
+/tests/
+/evidence/
+/demos/

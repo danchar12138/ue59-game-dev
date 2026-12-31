@@ -18,4 +18,4 @@
 ## 新任务的分支处理
 
 - 辅助依赖按需安装。UBT 首个错误确认缺少编译器或 Windows SDK 时，先执行 scripts/compiler.ps1 并查 AutoSDK、已有 Visual Studio 组件。无可用工具链时用 -ResolvePackage 查 WinGet 官方目录，再用 -Install 安装 C++ Build Tools 推荐组件，实际重跑此前失败的目标。已有 AutoSDK 会优先复用。若目录失效，先检查环境配置与已有安装。不要为并发、源码或 PCH 路径错误装 SDK。该脚本的全新机器安装分支尚未实测，已有实例缺组件可能需通过微软安装器补充。
-- 新建 Windows 工程优先用短英文工作路径。MSVC C1083 且 PCH 路径乱码时，先在独立英文路径重试，保留原工程和改动，避免搬动用户目录。交付到中文路径后再次运行该副本。examples/orchard/route.ps1 支持 -Package -Archive 指定外置归档根目录。
+- 新建 Windows 工程优先用短英文工作路径。MSVC C1083 且 PCH 路径乱码时，先在独立英文路径重试，保留原工程和改动，避免搬动用户目录。交付到中文路径后再次运行该副本。

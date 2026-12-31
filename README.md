@@ -1,12 +1,10 @@
-# UE59 Game Dev v0.9.0
+# UE59 Game Dev v0.9.1
 
 **用一句话描述想玩的游戏，让 Codex 在本机完成设计、制作、实机验证和打包。**
 
-[下载正式版 ZIP](https://github.com/danchar12138/ue59-game-dev/releases/latest/download/ue59-game-dev.zip) · [版本记录](CHANGELOG.md) · [实测与限制](evidence/README.md) · [开发者指南](tests/README.md)
+[下载正式版 ZIP](https://github.com/danchar12138/ue59-game-dev/releases/latest/download/ue59-game-dev.zip) · [版本记录](CHANGELOG.md) · [适用范围](#已验证的范围)
 
-> 我想在暴风里，骑着一只会害怕的巨鸟，把最后一封信送到山那边。
-
-你可以只写到这里。也可以指定画风、玩法、受众或禁项。UE59 Game Dev 会保留这些约束，让 AI 自主决定其余设计，包括玩家第一次要做什么、世界如何回应、后续内容怎样变化，以及结尾如何兑现开场的承诺。
+只需描述你想体验的游戏。画风、玩法、受众和禁项都可按需指定。UE59 Game Dev 会保留这些约束，让 AI 自主决定其余设计，包括玩家第一次要做什么、世界如何回应、后续内容怎样变化，以及结尾如何兑现开场的承诺。
 
 适用于 **Windows x64 · Unreal Engine 5.9 · 具备本地文件和执行权限的 Codex**。开发过程由代理在后台操作，无需手写代码、输入终端命令、操作 UE 编辑器或配置 MCP。
 
@@ -34,7 +32,7 @@
 | 阶段 | AI 的工作 | 你可以检查的结果 |
 | --- | --- | --- |
 | [创作与选材](references/creative.md) | 从原话提取体验目标，探索不同玩法，比较关键资产来源 | 核心选择、视觉方向、内容变化和授权记录 |
-| [工程与制作](references/execution.md) | 识别现有工程，按需准备工具，编译代码，制作并导入资产 | 可继续开发的 UE 工程、可编辑源资产与重建方式 |
+| [工程与制作](references/execution.md) | 识别现有工程，按需准备工具，编译代码，制作并导入[资产与动作](references/assets.md) | 可继续开发的 UE 工程、可编辑源资产与重建方式 |
 | [玩法与反馈](references/gameplay.md) | 实际运行游戏，验证操作、失败恢复、进度与关键状态 | 可复现的输入路径、问题记录和修复结果 |
 | [音画与性能](references/acceptance.md) | 根据模型实际输入能力复核画面、声音和时序，另测[实时性能](references/benchmark.md) | 对应构建的媒体证据、帧时间与未覆盖项 |
 | [交付](references/delivery.md) | 按请求构建独立包，复查入口、资源、配置、存档和署名 | 启动入口、操作说明、构建类型、工程与已知限制 |
@@ -53,12 +51,12 @@
 
 ## 已验证的范围
 
-在 Windows x64 和 UE 5.9.0 上，已完成 Blender 资产导入与重载、骨骼动作采样、多帧率控制回归、跨进程存档恢复，以及 Win64 Shipping 普通入口的启动、操作、失败重试和退出测试。各项来自不同实验，详细条件见[实测记录](evidence/README.md)。
+在 Windows x64 和 UE 5.9.0 上，已完成 Blender 资产导入与重载、骨骼动作采样、多帧率控制回归、跨进程存档恢复，以及 Win64 Shipping 普通入口的启动、操作、失败重试和退出测试。这些检查由多个独立工程分别完成。
 
-仓库内的小型工程用于复现技术问题。完整作品的手感、可理解性、内容质量和发行兼容性需要在目标游戏与设备上独立验证。当前仍缺少全新系统的编译器安装、跨设备 Shipping 和真实玩家盲测证据。
+本仓库可直接作为 Skill 安装。创作工程、回归测试与评测数据独立维护。完整作品的手感、可理解性、内容质量和发行兼容性需要在目标游戏与设备上独立验证。当前仍缺少全新系统的编译器安装、跨设备 Shipping 和真实玩家盲测证据。
 
 ## 项目与许可
 
-[技能入口](SKILL.md) · [故障恢复](references/recovery.md) · [回归测试](tests/README.md) · [提交问题](https://github.com/danchar12138/ue59-game-dev/issues)
+[技能入口](SKILL.md) · [故障恢复](references/recovery.md) · [提交问题](https://github.com/danchar12138/ue59-game-dev/issues)
 
 本仓库原创代码与文档采用 [MIT 许可](LICENSE)。UE 引擎、外部工具和第三方素材遵循各自许可。发行包不包含引擎、游戏二进制或第三方素材库。
