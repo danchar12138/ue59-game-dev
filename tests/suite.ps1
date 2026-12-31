@@ -48,7 +48,10 @@ if($Fault){
 Invoke-Case 'context' 'tests/context.ps1' '^ROUTES_OK entry='
 if(!$Fault){
  if($Root -eq (Split-Path $PSScriptRoot)){Invoke-Case 'attribution' 'tests/failure.ps1' '^FAILURE_TEST_OK$' @('-Work',"$lab/attribution",'-Expected',$Expected)}
- if(Test-Path -LiteralPath "$Root/scripts/milestones.ps1"){Invoke-Case 'milestones' 'tests/milestones.ps1' '^MILESTONES_OK$'}
+ if($Root -eq (Split-Path $PSScriptRoot) -or [version]$Expected.TrimStart('v') -ge [version]'0.9.0'){Invoke-Case 'milestones' 'tests/milestones.ps1' '^MILESTONES_OK$'}
+ if($Root -eq (Split-Path $PSScriptRoot) -or [version]$Expected.TrimStart('v') -ge [version]'0.10.0'){
+  Invoke-Case 'trace' 'tests/trace.ps1' '^TRACE_OK$'
+  Invoke-Case 'materials' 'tests/materials.ps1' '^MATERIALS_OK$' @('-Work',"$lab/materials")}
  foreach($case in 'delivery','benchmark','update','preflight','negative'){
   $mark=@{delivery='DELIVERY_TEST_OK';benchmark='BENCHMARK_TEST_OK';update='UPDATE_TEST_OK';preflight='PREFLIGHT_OK';negative='EMPTY_TARGET_OK'}[$case]
   Invoke-Case $case "tests/$case.ps1" "^$mark$" @('-Work',"$lab/$case")

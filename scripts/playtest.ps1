@@ -41,6 +41,7 @@ foreach($line in $lines){
  }
 }
 if(!$done){throw "Missing completion in $log"}
+if($Artifacts.Count){& "$PSScriptRoot/check-materials.ps1" -Log $log}
 foreach($path in $Artifacts){
  $item=Get-Item -LiteralPath $path
  if($item.PSIsContainer -or !$item.Length -or $item.LastWriteTimeUtc -lt $begin){throw "Stale or empty artifact: $path"}

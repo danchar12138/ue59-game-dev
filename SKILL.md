@@ -18,7 +18,7 @@ description: 用自然语言在 Windows 后台开发 UE 5.9 游戏。适用于�
 ## 只读当前决策需要的内容
 
 - 新作或大改先读[创作与制作](references/creative.md)，确定玩家会记住的选择、视听特征、内容变化和最终体验。纯镜头或压测用[场景与性能](references/benchmark.md)。
-- 工程初始化、导入、编译和打包查[执行](references/execution.md)，异常查[恢复](references/recovery.md)。已有项目先复现，沿用原约定，禁止重新初始化。
+- 工程初始化、导入、编译和打包查[执行](references/execution.md)，制作或替换关键资产查[资产与运动](references/assets.md)，异常查[恢复](references/recovery.md)。已有项目先复现，沿用原约定，禁止重新初始化。
 - 玩法与进度查[实机路线](references/gameplay.md)。视觉、声音和时序查[感知与验收](references/acceptance.md)，按真实输入能力选原片或局部证据。仅逻辑或数据任务跳过媒体自检。
 - 交付和跨会话恢复查[完成与交接](references/delivery.md)。先给可运行入口、玩法与限制。付费、公开发布、外发素材遵守用户授权。
 
