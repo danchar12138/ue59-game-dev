@@ -1,4 +1,8 @@
-# UE59 Game Dev
+# UE59 Game Dev v0.4.0
+
+[版本差异](CHANGELOG.md) · [正式发行版](https://github.com/danchar12138/ue59-game-dev/releases/latest)
+
+对 AI 说“检查当前 Skill 和最新正式版的差异，先别更新”即可只读检查。说“更新到最新正式版，告诉我从哪个版本升级、对现有工程有什么影响”即可请求升级。开发前默认只读本地版本。
 
 **UE59 Game Dev —— 面向自然语言许愿的游戏开发全家桶。用户只需要想象游戏，AI 自主完成从开发环境到游戏交付的全过程。**
 

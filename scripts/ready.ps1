@@ -40,4 +40,5 @@ if($Media){
 if(!$Sdk){$Sdk=$env:UE_SDKS_ROOT}
 if(!$Sdk -and (Test-Path "$env:LOCALAPPDATA/MapleSDK/HostWin64/Win64")){$Sdk="$env:LOCALAPPDATA/MapleSDK"}
 if($Sdk){$env:UE_SDKS_ROOT=(Get-Item -LiteralPath $Sdk).FullName}
-[pscustomobject]@{Engine=$Engine;Version="5.9.$($v.PatchVersion)";CL=$v.Changelist;AutoSDK=$Sdk}
+$skillVersion=(& "$PSScriptRoot/version.ps1").Installed
+[pscustomobject]@{SkillVersion=$skillVersion;Engine=$Engine;Version="5.9.$($v.PatchVersion)";CL=$v.Changelist;AutoSDK=$Sdk}
