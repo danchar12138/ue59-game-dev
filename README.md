@@ -1,4 +1,4 @@
-# UE59 Game Dev v0.5.0
+# UE59 Game Dev v0.5.1
 
 [版本差异](CHANGELOG.md) · [正式发行版](https://github.com/danchar12138/ue59-game-dev/releases/latest)
 
@@ -51,7 +51,7 @@
 
 ```powershell
 $lab = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
-./tests/version.ps1 v0.5.0
+./tests/version.ps1 v0.5.1
 ./tests/update.ps1 -Work "$lab/update"
 ./tests/preflight.ps1 -Work "$lab/preflight"
 ./tests/negative.ps1 -Work "$lab/negative"

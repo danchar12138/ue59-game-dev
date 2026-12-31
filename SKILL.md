@@ -1,11 +1,11 @@
 ---
 name: ue59-game-dev
 metadata:
-  version: "0.5.0"
+  version: "0.5.1"
 description: 一句话许愿式 UE 5.9 游戏开发。用户零代码、零命令，代理在 Windows 后台完成工具安装校验、创作、离屏实测与交付。用于新游戏、现有 UE 项目的玩法或视听改造、实机诊断和打包。单纯讨论创意时保持讨论范围。
 ---
 
-# UE59 Game Dev v0.5.0
+# UE59 Game Dev v0.5.1
 
 ## 使用前与更新时
 

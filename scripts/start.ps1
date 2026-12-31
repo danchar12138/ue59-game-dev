@@ -17,8 +17,14 @@ function Get-ReleaseTree($Release,[string]$Number){
  $asset=@($Release.assets | Where-Object {$_.name -ceq 'ue59-game-dev.zip'})
  if($Release.tag_name -cne "v$Number" -or $asset.Count -ne 1 -or $asset[0].digest -notmatch '^sha256:[a-f0-9]{64}$'){throw 'Invalid ZIP metadata'}
  $zip="$stage/$Number.zip"
- & curl.exe -q -fsSL --proto '=https' --proto-redir '=https' --max-time 30 -o $zip "$origin/releases/download/v$Number/ue59-game-dev.zip" 2>$null
- if($LASTEXITCODE -or "sha256:$((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash)" -ne $asset[0].digest){throw 'ZIP integrity failed'}
+ $urls=@("$origin/releases/download/v$Number/ue59-game-dev.zip")
+ if($asset[0].id -match '^[0-9]+$'){$urls=@("$api/assets/$($asset[0].id)")+$urls}
+ foreach($url in $urls){
+  & curl.exe -q -fsL --proto '=https' --proto-redir '=https' -H 'Accept: application/octet-stream' --connect-timeout 15 --speed-limit 256 --speed-time 25 --max-time 180 -o $zip $url 2>$null
+  if(!$LASTEXITCODE){break}
+ }
+ if($LASTEXITCODE){throw "ZIP download failed (curl $LASTEXITCODE)"}
+ if("sha256:$((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash)" -ne $asset[0].digest){throw 'ZIP integrity failed'}
  Expand-Archive -LiteralPath $zip -DestinationPath "$stage/$Number"
  $tree="$stage/$Number/ue59-game-dev"
  if(!(Select-String -LiteralPath "$tree/SKILL.md" -Pattern '^name: ue59-game-dev$') -or !(Select-String -LiteralPath "$tree/SKILL.md" -Pattern ('^  version: "'+[regex]::Escape($Number)+'"$')) -or ($Number -ne $local -and !(Test-Path "$tree/scripts/start.ps1"))){throw 'Unexpected ZIP content'}
@@ -78,7 +84,9 @@ function Install-StableRelease($Release){
  }
 }
 if($Offline -or $env:UE59_OFFLINE -eq '1'){[pscustomobject]$result;return}
-$mutex=New-Object Threading.Mutex($false,'Local\ue59-game-dev-stable')
+$sha=[Security.Cryptography.SHA256]::Create()
+try{$id=[BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($root.ToUpperInvariant())))}finally{$sha.Dispose()}
+$mutex=New-Object Threading.Mutex($false,"Local\ue59-game-dev-$id")
 $held=$false
 try{
  $result.Status='unknown'

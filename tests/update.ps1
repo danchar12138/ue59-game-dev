@@ -11,6 +11,7 @@ function curl.exe {
  $uri=$args[-1]
  if($uri -like '*/releases/latest'){return $fixture.latest}
  if($uri -like '*/releases/tags/v0.1.0'){return $fixture.old}
+ if($uri -like '*/assets/123'){$global:LASTEXITCODE=28;return}
  if($uri -match '/download/v(0\.[12]\.0)/ue59-game-dev.zip$'){
   Copy-Item -LiteralPath "$lab/$($Matches[1]).zip" -Destination $args[-2];return
  }
@@ -26,7 +27,7 @@ try{
   @('---','name: ue59-game-dev','metadata:',('  version: "'+$n+'"'),'---') | Set-Content "$path/SKILL.md" -Encoding ascii
   "## v$n test" | Set-Content "$path/CHANGELOG.md" -Encoding ascii
   Compress-Archive -LiteralPath $path -DestinationPath "$lab/$n.zip"
-  $meta=@{tag_name="v$n";draft=$false;prerelease=$false;assets=@(@{name='ue59-game-dev.zip';digest="sha256:$((Get-FileHash "$lab/$n.zip").Hash)"})} | ConvertTo-Json -Depth 4
+  $meta=@{tag_name="v$n";draft=$false;prerelease=$false;assets=@(@{id=123;name='ue59-game-dev.zip';digest="sha256:$((Get-FileHash "$lab/$n.zip").Hash)"})} | ConvertTo-Json -Depth 4
   if($n -eq '0.1.0'){$fixture.old=$meta}else{$fixture.latest=$meta}
  }
  Expand-Archive "$lab/0.1.0.zip" "$env:CODEX_HOME/skills"
