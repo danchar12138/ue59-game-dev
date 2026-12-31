@@ -24,17 +24,21 @@ if($Project){
 if($Media){
  $combined=[Environment]::GetEnvironmentVariable('Path','Machine')+';'+$env:Path+';'+[Environment]::GetEnvironmentVariable('Path','User')
  $env:Path=($combined.Split(';') | Where-Object {$_} | Select-Object -Unique) -join ';'
- $ok=$true
+ $need=@{}
  foreach($name in 'blender','ffmpeg','ffprobe'){
   $exe=Get-Command "$name.exe" -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-  if(!$exe){$ok=$false;break}
+  $package=if($name -eq 'blender'){'blender'}else{'ffmpeg'}
+  if(!$exe){$need[$package]=$true;continue}
   $arg=if($name -eq 'blender'){'--version'}else{'-version'}
-  $ver=(& $exe.Source $arg)[0]
-  if($LASTEXITCODE -or $ver -notmatch '^(Blender 5\.3\.1\b|ff(mpeg|probe) version 9\.1(-|\s))'){$ok=$false;break}
+  $ver=@(& $exe.Source $arg)[0]
+  $pattern=if($name -eq 'blender'){'^Blender 5\.3\.1\b'}else{"^$name version 9\.1(?:-|\s)"}
+  if($LASTEXITCODE -or $ver -notmatch $pattern){$need[$package]=$true;continue}
   Write-Host $ver
  }
- if(!$ok){
-  if($Cache){& "$PSScriptRoot/tools.ps1" -Cache $Cache}else{& "$PSScriptRoot/tools.ps1"}
+ if($need.Count){
+  $options=@{Packages=[string[]]$need.Keys}
+  if($Cache){$options.Cache=$Cache}
+  & "$PSScriptRoot/tools.ps1" @options
  }
 }
 if(!$Sdk){$Sdk=$env:UE_SDKS_ROOT}

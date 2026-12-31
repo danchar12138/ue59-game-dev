@@ -13,7 +13,10 @@ function curl.exe {
  if($uri -like '*/releases/tags/v0.1.0'){return $fixture.old}
  if($uri -like '*/assets/123'){$global:LASTEXITCODE=28;return}
  if($uri -match '/download/v(0\.[12]\.0)/ue59-game-dev.zip$'){
-  Copy-Item -LiteralPath "$lab/$($Matches[1]).zip" -Destination $args[-2];return
+  if($fixture.corrupt -and $Matches[1] -eq '0.2.0'){
+   Set-Content -LiteralPath $args[-2] -Value 'corrupt' -Encoding ascii
+  }else{Copy-Item -LiteralPath "$lab/$($Matches[1]).zip" -Destination $args[-2]}
+  return
  }
  throw 'Unexpected URL'
 }
@@ -45,10 +48,9 @@ try{
  $r=& $start
  if($r.Reason -ne 'Local changes' -or !(Test-Path "$install/custom.txt")){throw "Dirty install: $($r.Reason)"}
  Move-Item -LiteralPath "$install/custom.txt" -Destination $lab
- Copy-Item "$lab/0.2.0.zip" "$lab/clean.zip"
- Add-Content "$lab/0.2.0.zip" 'corrupt'
+ $fixture.corrupt=$true
  if((& $start).Reason -ne 'ZIP integrity failed'){throw 'Failed integrity test'}
- Copy-Item "$lab/clean.zip" "$lab/0.2.0.zip" -Force
+ $fixture.corrupt=$false
  $r=& $start
  if(!$r.Reload -or $r.Status -ne 'updated' -or (& $start).Status -ne 'current'){throw "Upgrade failed: $($r.Reason)"}
  $fixture.latest=$fixture.old

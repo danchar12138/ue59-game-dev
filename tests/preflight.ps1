@@ -30,4 +30,16 @@ Assert-Blocked {& "$skill/scripts/ue.ps1" "$root/Old.uproject" build} 'Incompati
 $size=$env:Path.Length
 1..3 | ForEach-Object {& "$skill/scripts/ready.ps1" -Media | Out-Null}
 if($env:Path.Length -ne $size){throw 'Repeated preflight inflated PATH'}
+# Route the wrong real executable through discovery, intercept installation in a fixture.
+$fixture=New-Item -ItemType Directory -Path "$root/fixture/scripts"
+Copy-Item "$skill/scripts/ready.ps1","$skill/scripts/version.ps1" -Destination $fixture.FullName
+Copy-Item "$skill/SKILL.md","$skill/CHANGELOG.md" -Destination "$root/fixture"
+Set-Content "$fixture/tools.ps1" "param([string[]]`$Packages) if((`$Packages -join ',') -ne 'ffmpeg'){throw 'Unnecessary package'};throw 'Repair required'" -Encoding ascii
+& {
+ function Get-Command($Name,$CommandType,$ErrorAction){
+  if($Name -eq 'ffmpeg.exe'){$Name='ffprobe.exe'}
+  Microsoft.PowerShell.Core\Get-Command $Name -CommandType Application | Select-Object -First 1
+ }
+ try{& "$fixture/ready.ps1" -Media | Out-Null;throw 'Accepted ffprobe as ffmpeg'}catch{if($_.Exception.Message -ne 'Repair required'){throw}}
+}
 'PREFLIGHT_OK'

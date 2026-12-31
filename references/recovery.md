@@ -11,7 +11,7 @@
 
 ## 并发与错误定位
 
-本机实测两个 RunUAT 同时启动会产生 ConflictingInstance。另一个工程运行 UBT 也可能让 UAT 最终报 Error_SDKNotFound。先检查更早的 UnrealBuildTool_Mutex 或 ConflictingInstance。脚本在同一 Windows 会话内为 build 和 package 共用互斥锁，等待上限 60 分钟。外部直接运行的构建不受此锁管理，遇到冲突时保留日志，等相关构建结束后复验，避免误装 SDK。
+本机实测两个 RunUAT 同时启动会产生 ConflictingInstance。另一个工程运行 UBT 也可能让 UAT 最终报 Error_SDKNotFound。先检查更早的 UnrealBuildTool_Mutex 或 ConflictingInstance。脚本在同一 Windows 会话内为 build、package 和 editor.ps1 共用互斥锁。Python commandlet 启动时也可能调用 UBT 检查平台。构建锁等待上限 60 分钟。外部直接运行的构建不受此锁管理，遇到冲突时保留日志，等相关构建结束后复验，避免误装 SDK。
 
 ## 新任务的分支处理
 

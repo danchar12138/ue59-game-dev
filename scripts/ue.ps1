@@ -9,20 +9,15 @@ $bin="$Engine/Engine/Build/BatchFiles"
 Write-Output "UE 5.9.$($v.PatchVersion) CL $($v.Changelist) $Engine | $($p.FullName)"
 if($Action -eq 'check'){return}
 $timer=[Diagnostics.Stopwatch]::StartNew()
- $mutex=New-Object System.Threading.Mutex($false,'Local\UE59GameDevUAT')
- $owned=$false
- try{
-  try{$owned=$mutex.WaitOne([TimeSpan]::FromMinutes(60))}catch [System.Threading.AbandonedMutexException]{$owned=$true}
-  if(!$owned){throw 'Timed out waiting for build slot'}
-  Write-Output "Build slot acquired after $($timer.Elapsed.TotalSeconds)s"
-if($Action -eq 'build'){
- if(!$Target){$Target=$p.BaseName+'Editor'}
- & "$bin/Build.bat" $Target Win64 Development "-Project=$($p.FullName)" -WaitMutex -NoHotReloadFromIDE
-}else{
- if(!$Archive -or !( [IO.Path]::IsPathRooted($Archive)) -or (Test-Path -LiteralPath $Archive)){throw 'Supply a new absolute -Archive directory'}
-  & "$bin/RunUAT.bat" BuildCookRun "-project=$($p.FullName)" -nop4 -platform=Win64 "-clientconfig=$Config" -build -cook -stage -pak -archive "-archivedirectory=$Archive" -unattended -utf8output
+& "$PSScriptRoot/slot.ps1" {
+ if($Action -eq 'build'){
+  if(!$Target){$Target=$p.BaseName+'Editor'}
+  & "$bin/Build.bat" $Target Win64 Development "-Project=$($p.FullName)" -WaitMutex -NoHotReloadFromIDE
+ }else{
+  if(!$Archive -or !( [IO.Path]::IsPathRooted($Archive)) -or (Test-Path -LiteralPath $Archive)){throw 'Supply a new absolute -Archive directory'}
+   & "$bin/RunUAT.bat" BuildCookRun "-project=$($p.FullName)" -nop4 -platform=Win64 "-clientconfig=$Config" -build -cook -stage -pak -archive "-archivedirectory=$Archive" -unattended -utf8output
+ }
+ $code=$LASTEXITCODE
+ Write-Output "$Action exit=$code elapsed=$($timer.Elapsed.TotalSeconds)s"
+ if($code -ne 0){throw "$Action failed $code"}
 }
- }finally{if($owned){$mutex.ReleaseMutex()};$mutex.Dispose()}
-$code=$LASTEXITCODE
-Write-Output "$Action exit=$code elapsed=$($timer.Elapsed.TotalSeconds)s"
-if($code -ne 0){throw "$Action failed $code"}
