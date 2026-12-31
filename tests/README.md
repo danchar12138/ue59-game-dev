@@ -16,6 +16,7 @@ $lab = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
 ./tests/context.ps1
 ./tests/milestones.ps1
 ./tests/trace.ps1
+./tests/cues.ps1 -Work "$lab/cues"
 ./tests/bind.ps1 -Work "$lab/bind"
 ./tests/materials.ps1 -Work "$lab/materials"
 ./tests/delivery.ps1 -Work "$lab/delivery"

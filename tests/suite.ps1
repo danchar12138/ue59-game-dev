@@ -50,6 +50,7 @@ if(!$Fault){
  if($Root -eq (Split-Path $PSScriptRoot)){Invoke-Case 'attribution' 'tests/failure.ps1' '^FAILURE_TEST_OK$' @('-Work',"$lab/attribution",'-Expected',$Expected)}
  if($Root -eq (Split-Path $PSScriptRoot) -or [version]$Expected.TrimStart('v') -ge [version]'0.9.0'){Invoke-Case 'milestones' 'tests/milestones.ps1' '^MILESTONES_OK$'}
  if($Root -eq (Split-Path $PSScriptRoot) -or [version]$Expected.TrimStart('v') -ge [version]'0.10.0'){
+  Invoke-Case 'cues' 'tests/cues.ps1' '^CUES_OK$' @('-Work',"$lab/cues")
   Invoke-Case 'bind' 'tests/bind.ps1' '^BIND_OK$' @('-Work',"$lab/bind")
   Invoke-Case 'trace' 'tests/trace.ps1' '^TRACE_OK$'
   Invoke-Case 'materials' 'tests/materials.ps1' '^MATERIALS_OK$' @('-Work',"$lab/materials")}
