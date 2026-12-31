@@ -1,6 +1,7 @@
 param([Parameter(Mandatory)][string]$Clip,
  [ValidateSet('Video','EmbeddedAudio','Audio','Image','Text')][string[]]$Verified=@('Text'),
- [string]$Output,[switch]$ExpectSound)
+ [string]$Output,[switch]$ExpectSound,
+ [ValidateRange(0,86400)][double]$Focus,[ValidateRange(0.1,3600)][double]$Span=3)
 $ErrorActionPreference='Stop'
 $file=(Get-Item -LiteralPath $Clip).FullName
 $media=(& ffprobe.exe -v error -show_entries 'stream=codec_type:stream_disposition=attached_pic:format=duration' -of json $file | Out-String | ConvertFrom-Json)
@@ -10,6 +11,13 @@ $video=@($media.streams | Where-Object {$_.codec_type -eq 'video' -and !$_.dispo
 $audio=$media.streams.codec_type -contains 'audio'
 if(!$video -and !$audio){throw 'No media stream'}
 $plan=[ordered]@{File=$file;Seconds=$seconds;Vision='none';Sound='absent';Sheet=$null;SampleSeconds=@();Wave=$null;PeakDB=$null;SilenceEvents=@();Findings=@();Reviewed=$false}
+$start=0.;$length=$seconds
+if($PSBoundParameters.ContainsKey('Focus')){
+ if(!$video -or $Focus -ge $seconds){throw 'Focus outside video'}
+ $length=[math]::Min($seconds,$Span)
+ $start=[math]::Max(0.,[math]::Min($Focus-$length/2,$seconds-$length))
+ $plan['VisualRange']=@($start,($start+$length))
+}
 if($video){
  if($Verified -contains 'Video'){$plan.Vision='native'}
  elseif($Verified -contains 'Image'){$plan.Vision='sheet'}
@@ -35,11 +43,13 @@ if($plan.Vision -eq 'sheet' -or $plan.Sound -eq 'extract'){
  $dir=(New-Item -ItemType Directory -Path $Output).FullName
  if($plan.Vision -eq 'sheet'){
   if($seconds -le 0){throw 'Need a finite clip for sampling'}
-  $rate=(6/$seconds).ToString('G12',[cultureinfo]::InvariantCulture)
+  $seek=@()
+  if($length -lt $seconds){$seek=@('-ss',$start.ToString('G12',[cultureinfo]::InvariantCulture),'-t',$length.ToString('G12',[cultureinfo]::InvariantCulture))}
+  $rate=(6/$length).ToString('G12',[cultureinfo]::InvariantCulture)
   $plan.Sheet=Join-Path $dir 'review.jpg'
-  & ffmpeg.exe -nostdin -n -v error -i $file -map 0:V:0 -vf "fps=${rate}:round=near,scale=400:-2,tile=3x2" -frames:v 1 -q:v 2 $plan.Sheet
+  & ffmpeg.exe -nostdin -n -v error @seek -i $file -map 0:V:0 -vf "fps=${rate}:round=near,scale=400:-2,tile=3x2" -frames:v 1 -q:v 2 $plan.Sheet
   if($LASTEXITCODE -or !(Test-Path -LiteralPath $plan.Sheet)){throw 'Sampling failed'}
-  $plan.SampleSeconds=@(0..5 | ForEach-Object {[math]::Round(($_+0.5)*$seconds/6,3)})
+  $plan.SampleSeconds=@(0..5 | ForEach-Object {[math]::Round($start+($_+0.5)*$length/6,3)})
  }
  if($plan.Sound -eq 'extract'){
   $plan.Wave=Join-Path $dir 'review.wav'

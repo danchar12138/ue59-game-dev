@@ -1,4 +1,4 @@
-# UE59 Game Dev v0.5.1
+# UE59 Game Dev v0.6.0
 
 [版本差异](CHANGELOG.md) · [正式发行版](https://github.com/danchar12138/ue59-game-dev/releases/latest)
 
@@ -30,6 +30,10 @@
 
 自然语言安装由有文件权限的代理下载、检查、放置技能目录。安装 Skill 不会自动安装 UE，也不代表已执行构建测试。
 
+## 按愿望选择验证路线
+
+纯视觉或性能任务可以直接描述镜头、时长、目标硬件和禁项。代理按[场景与性能流程](references/benchmark.md)选择代表镜头、复测高负载片段并区分固定步长预览与实时成绩。已有合格逐帧记录可直接分析，无需重新打包。普通玩法开发沿用输入与状态回归。
+
 ## 自动更新与模型自检
 
 自 v0.5.0 起，代理在每个开发任务开始时执行一次 [启动检查](scripts/start.ps1)，联网访问本仓库的正式发行版。自动更新会更换本机 Skill 指令与脚本。旧版需先升级一次。没有后台常驻进程。说“只检查版本”或“本次离线使用”即可切换。长期禁用写入可设 `UE59_AUTO_UPDATE=0`，禁止启动联网可设 `UE59_OFFLINE=1`。
@@ -51,7 +55,8 @@
 
 ```powershell
 $lab = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
-./tests/version.ps1 v0.5.1
+./tests/version.ps1 v0.6.0
+./tests/benchmark.ps1 -Work "$lab/benchmark"
 ./tests/update.ps1 -Work "$lab/update"
 ./tests/preflight.ps1 -Work "$lab/preflight"
 ./tests/negative.ps1 -Work "$lab/negative"

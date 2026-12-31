@@ -1,10 +1,15 @@
-param([Parameter(Mandatory)][string]$Directory,[Parameter(Mandatory)][ValidatePattern('^[A-Z][A-Za-z0-9]{1,30}$')][string]$Name,[string]$Engine)
+param([Parameter(Mandatory)][string]$Directory,[Parameter(Mandatory)][ValidatePattern('^[A-Z][A-Za-z0-9]{1,30}$')][string]$Name,[string]$Engine,[switch]$UseEmptyDirectory)
 $ErrorActionPreference='Stop'
-if(Test-Path -LiteralPath $Directory){throw 'Choose a fresh project directory'}
+$exists=Test-Path -LiteralPath $Directory
+if($exists -and !$UseEmptyDirectory){throw 'Choose a fresh project directory'}
+if($exists){
+ $target=Get-Item -LiteralPath $Directory -Force
+ if(!$target.PSIsContainer -or ($target.Attributes -band [IO.FileAttributes]::ReparsePoint) -or (Get-ChildItem -LiteralPath $Directory -Force)){throw 'Expected an empty ordinary directory'}
+}
 $null=& "$PSScriptRoot/ready.ps1" -Engine $Engine
 $full=$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Directory)
 if($full -match '[^\x00-\x7F]'){Write-Warning 'Non-ASCII project path. If MSVC C1083 shows a garbled PCH path, build in an ASCII work directory and test the relocated package.'}
-$base=(New-Item -ItemType Directory -Path $Directory).FullName
+$base=if($exists){$target.FullName}else{(New-Item -ItemType Directory -Path $Directory).FullName}
 New-Item -ItemType Directory -Path "$base/Source/$Name","$base/Content","$base/Config" | Out-Null
 @"
 {"FileVersion":3,"EngineAssociation":"5.9","Modules":[{"Name":"$Name","Type":"Runtime","LoadingPhase":"Default"}],"Plugins":[{"Name":"PythonScriptPlugin","Enabled":true,"TargetAllowList":["Editor"]},{"Name":"AndroidFileServer","Enabled":false}]}

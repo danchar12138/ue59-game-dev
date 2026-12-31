@@ -11,6 +11,8 @@ $project = ./scripts/new.ps1 -Directory $freshDirectory -Name Aurora -Engine $to
 
 - ready 按参数、注册表、标准目录找 UE。读取 Build.version 并检查工具文件。AutoSDK 采用参数、环境变量或已存在的 MapleSDK，否则由 UBT 自行查找。只有实际编译能证明编译器与 Windows SDK 可用。UE 由用户自行准备，发现异常仅提示，不安装引擎。已有工程预检加 -Project，数值版本不匹配时停止，定制 GUID 须另核对注册路径。
 - -Media 对 Blender、FFmpeg 和 FFprobe 实际执行版本命令。缺失或不匹配时 tools.ps1 下载经验证的 Win64 固定版本，先 SHA-256 后解压，默认用户目录和本次进程 PATH。保持后续调用在同一进程，另开 shell 时重跑 ready。明确要求持久化时传 -Persist，机器级安装在经授权的管理员 PowerShell 传 -Scope Machine -Persist。版本升级先查正式发布目录和发布方散列，核验后更新脚本和测试，避免使用 nightly。
+- 指定目标已经存在且完全为空时，给 new 加 `-UseEmptyDirectory`，无需临时嵌套、移动或删除目录。包含隐藏文件也算非空。已有工程沿用原结构。
+- 为生成的自动化脚本保留可迁移的引擎根目录和媒体工具参数。复用 ready 返回的 Engine 与 AutoSDK。只在项目专属的运行、采集和标记上扩展，避免复制整套构建逻辑、写死用户名或使用固定输出目录。一次构建对应一个新归档目录，消费前核对进程退出码、运行 ID 和新鲜度。将预期可空的进程轮询与关键命令分开判断。
 - new 只创建 C++ 骨架，默认入口 Entry。editor 接受可信脚本，要求正常退出、无运行错误和脚本最终通过 unreal.log 输出指定标记。标记放在存盘、重载与断言之后。蓝图、材质或依赖 GPU 的逻辑需另选可实测路径。
 - 参考 tests/run.ps1 中从零制作、生成 FBX、导入与二次读回、离屏渲染、媒体检测和打包的顺序。见 examples/tide/run.ps1 的按键注入。迁移时替换专用地图、预期状态、镜头、画面判断和退出逻辑。不要向普通游戏传测试参数并期待它自动截图。
 - 使用 Blender 的 --python-exit-code 让脚本异常可见。跨工具检查单位和实际包围盒，实测 UE 5.9 Python 的 Box 用 max - min。运行时检测新截图、正确地图、步骤标记和错误日志。FFmpeg 编码后用 FFprobe 读回。对黑图和错误状态加入反例，仍须查看图像。

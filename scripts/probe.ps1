@@ -1,11 +1,11 @@
 param([Parameter(Mandatory)][string]$Work,[switch]$Check,
- [ValidateSet('Video','Image','None')][string]$Visual='None',[string]$Colors,
+ [ValidateSet('Video','Image','None')][string]$Visual='None',[string[]]$Colors,
  [ValidateSet('EmbeddedAudio','Audio','None')][string]$Sound='None',[int[]]$Beats)
 $ErrorActionPreference='Stop'
 if($Check){
  $key=Get-Content -LiteralPath "$Work/answer.json" -Raw | ConvertFrom-Json
  $caps=@('Text')
- if($Visual -ne 'None' -and $Colors -eq $key.Colors){$caps+=$Visual}
+ if($Visual -ne 'None' -and (($Colors -join ',') -replace '\s','') -eq $key.Colors){$caps+=$Visual}
  if($Sound -ne 'None' -and ($Beats -join ',') -eq ($key.Beats -join ',') -and ($Sound -ne 'EmbeddedAudio' -or $caps -contains 'Video')){$caps+=$Sound}
  [pscustomobject]@{Verified=$caps};return
 }
