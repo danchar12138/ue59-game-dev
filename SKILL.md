@@ -1,17 +1,17 @@
 ---
 name: ue59-game-dev
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 description: 一句话许愿式 UE 5.9 游戏开发。用户零代码、零命令，代理在 Windows 后台完成工具安装校验、创作、离屏实测与交付。用于新游戏、现有 UE 项目的玩法或视听改造、实机诊断和打包。单纯讨论创意时保持讨论范围。
 ---
 
-# UE59 Game Dev v0.4.0
+# UE59 Game Dev v0.5.0
 
 ## 使用前与更新时
 
-- 每次开始任务先从当前实际加载的 SKILL.md 读取 `metadata.version`，首次进度说明标注 Skill 版本。它与引擎 UE 5.9 分开记录。可用 `scripts/version.ps1` 离线核对，无需安装引擎。工程记录有上次版本时运行 `scripts/version.ps1 -Since <旧版本>`，按 [变更记录](CHANGELOG.md) 说明跨版本影响，维护工程记录时写入此次版本。
-- 用户要求检查或升级时，先记录本地版本，再运行 `scripts/version.ps1 -Latest` 查询 GitHub 正式发布版。`unknown` 表示未能核验。日常开发不联网查版本、不自动更新。新版本可用时读取目标标签的 CHANGELOG.md，概括新增、兼容性和迁移要求。仅检查时不写入，不默默降级。
-- 获准升级后沿用原安装方式，保护本地修改。Git 安装先检查工作树、来源和目标标签，仅快进到已核实的发行提交。ZIP 安装先在新目录解压核对名称、版本与散列。升级后从安装目录重读入口并执行 `scripts/version.ps1 -Since <旧版本> -Latest`，报告旧版、当前版、远端版和验证结果。旧副本没有版本字段时用匹配的 Git 标签或发布提交识别，无法确认则标记未知并省略 -Since。
+- 每次新的开发任务，先记录实际加载的 `metadata.version`，在安装目录之外用绝对路径运行一次 `scripts/start.ps1`。默认检查并自动升级到 GitHub 最新正式版。仅讨论创意无需运行。只查版本用 `-CheckOnly`，用户要求离线、固定版本或宿主禁止联网时用 `-Offline`。维护 Skill 源码时不自更新。不要在每个编译、测试或子命令前重复查询。
+- `Reload` 为真时立即重读安装后的 SKILL.md、相关引用和 `scripts/version.ps1 -Since <原版本>`，核对 Installed 与 Target 后再开发。`unknown`、`deferred` 或查询受限时沿用可验证的本地版，记录原因，不强制覆盖或降级。并发更新时等完成再核对入口。首次进度简报标注实际使用版本。工程上次版本已知时核对 [版本差异](CHANGELOG.md)，按需说明迁移影响。Skill 版本与 UE 版本独立记录。
+- 任务开始时盘点本会话可用的工具、输入类型和权限。需要视听验收时按 [模型自检与验收](references/acceptance.md) 实测通道，优先原生音视频，保留必要的状态断言。不要把整批截图依次发给模型。
 
 ## 从愿望到游戏
 
@@ -28,7 +28,7 @@ description: 一句话许愿式 UE 5.9 游戏开发。用户零代码、零命�
 - 自己完成环境探测、辅助工具下载、版本校验、实现、打包和复验。用户无需写代码、操作终端或打开编辑器。后台允许生成 C++ 和 Python。无需 MCP、插件服务、桌面点击或编辑器窗口。交付优先给启动入口和玩家操作。
 - 执行开发先读 [执行](references/execution.md)。用 scripts/ready.ps1 核验本机，涉及建模或媒体时加 -Media。新工程用 scripts/new.ps1 初始化后写入本次愿望特有的玩法、内容和默认地图，已有工程禁止重新初始化。工具链验证样本只在隔离目录运行。
 - 陌生环节先用可证伪的小实验验证输入、实际产物和错误路径。优先复用已测路线，重大版本或平台变化时重测。把证据和失败原因写入工程记录。测试游戏只能证明对应能力，不能作为用户作品交付。
-- 数据处理可用 UnrealEditor-Cmd 的 Python commandlet 和 -nullrhi。看画面用 -game -RenderOffscreen 与游戏内主动截图，保留 GPU。Blender 使用后台模式。区分用户试玩窗口与开发工具 GUI。遇到 GUI 专属功能，先验证可行的命令行替代路线。
+- 数据处理可用 UnrealEditor-Cmd 的 Python commandlet 和 -nullrhi。看画面用 -game -RenderOffscreen 与游戏内采集，优先连续片段，保留 GPU。Blender 使用后台模式。区分用户试玩窗口与开发工具 GUI。遇到 GUI 专属功能，先验证可行的命令行替代路线。
 
 ## 把愿望变为可玩的决定
 

@@ -18,13 +18,13 @@ foreach($i in 1,2){
  & "$skill/scripts/editor.ps1" $project "$PSScriptRoot/import_probe.py" "$root/load$i.log" SIGNAL_OK -Engine $Engine
 }
 & "$PSScriptRoot/capture.ps1" $project "$root/render" -Engine $Engine
-& "$PSScriptRoot/media.ps1" "$root/render/Probe.png" "$root/test.mp4"
+& "$PSScriptRoot/media.ps1" "$root/render/Probe.png"
 & "$PSScriptRoot/motion.ps1" "$root/render"
 if($Package){
  (Get-Content "$lab/Config/DefaultEngine.ini") -replace '/Engine/Maps/Entry','/Game/Probe/Bay' | Set-Content "$lab/Config/DefaultEngine.ini" -Encoding ascii
  & "$skill/scripts/ue.ps1" $project package -Sdk $Sdk -Engine $Engine -Archive "$root/Dist" *> "$root/package.log"
  & "$PSScriptRoot/capture.ps1" $project "$root/standalone" -Package "$root/Dist"
- & "$PSScriptRoot/media.ps1" "$root/standalone/Probe.png" "$root/standalone.mp4"
+ & "$PSScriptRoot/media.ps1" "$root/standalone/Probe.png"
  & "$PSScriptRoot/motion.ps1" "$root/standalone"
 }
 Write-Output 'SIGNAL_PIPELINE_OK'

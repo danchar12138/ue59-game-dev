@@ -1,8 +1,6 @@
-# UE59 Game Dev v0.4.0
+# UE59 Game Dev v0.5.0
 
 [版本差异](CHANGELOG.md) · [正式发行版](https://github.com/danchar12138/ue59-game-dev/releases/latest)
-
-对 AI 说“检查当前 Skill 和最新正式版的差异，先别更新”即可只读检查。说“更新到最新正式版，告诉我从哪个版本升级、对现有工程有什么影响”即可请求升级。开发前默认只读本地版本。
 
 **UE59 Game Dev —— 面向自然语言许愿的游戏开发全家桶。用户只需要想象游戏，AI 自主完成从开发环境到游戏交付的全过程。**
 
@@ -32,6 +30,14 @@
 
 自然语言安装由有文件权限的代理下载、检查、放置技能目录。安装 Skill 不会自动安装 UE，也不代表已执行构建测试。
 
+## 自动更新与模型自检
+
+自 v0.5.0 起，代理在每个开发任务开始时执行一次 [启动检查](scripts/start.ps1)，联网访问本仓库的正式发行版。自动更新会更换本机 Skill 指令与脚本。旧版需先升级一次。没有后台常驻进程。说“只检查版本”或“本次离线使用”即可切换。长期禁用写入可设 `UE59_AUTO_UPDATE=0`，禁止启动联网可设 `UE59_OFFLINE=1`。
+
+自动写入范围限于 `.codex/skills`、`.agents/skills` 或 `CODEX_HOME/skills` 下名为 `ue59-game-dev` 的普通目录。官方 HTTPS Git 克隆需在干净的 main 分支，标签提交须与 Release 固定提交一致。官方完整 ZIP 通过 GitHub SHA-256 与旧包逐文件比对后暂存切换。遇到本地修改、链接、非标准来源、断网或校验失败保留本地版。由 CC Switch 等工具管理的普通复制目录如需统一由它更新，请禁用自动写入。
+
+首次视听任务用随机颜色和短噪声测试模型在当前宿主的实际读取能力。能直接看视频并听到原声就使用原片，按需分离音频或生成单张六格预览。详见[验收流程](references/acceptance.md)。
+
 ## 本机前提和自动化范围
 
 - 目前验证平台为 Windows x64、Windows PowerShell、可用的 UE 5.9 安装、兼容 MSVC 与 Windows SDK、支持离屏渲染的显卡。脚本会查找引擎和工具链，缺少 MSVC 与 Windows SDK 时提供 WinGet Build Tools 安装入口。已验证包查询和已有 AutoSDK，未在裸机验证安装。使用 UE 内置 Python 和 Blender 内置 Python。
@@ -45,9 +51,12 @@
 
 ```powershell
 $lab = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+./tests/version.ps1 v0.5.0
+./tests/update.ps1 -Work "$lab/update"
 ./tests/preflight.ps1 -Work "$lab/preflight"
 ./tests/negative.ps1 -Work "$lab/negative"
 ./tests/run.ps1 -Work "$lab/scene" -Package
+./tests/review.ps1 -Clip "$lab/scene/standalone/motion.mp4" -Work "$lab/review"
 ./examples/tide/run.ps1 -Work "$lab/game" -Package
 ./examples/orchard/run.ps1 -Work "$lab/farm" -Package
 ```
