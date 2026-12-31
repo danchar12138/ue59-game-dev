@@ -1,0 +1,17 @@
+**/Binaries/
+**/Intermediate/
+**/Saved/
+**/DerivedDataCache/
+**/Dist/
+**/__pycache__/
+*.log
+*.zip
+*.exe
+*.dll
+*.pdb
+*.uproject
+*.uasset
+*.umap
+*.fbx
+*.mp4
+.env*
