@@ -4,6 +4,10 @@ param([Parameter(Mandatory)][object[]]$Actual,[Parameter(Mandatory)][object[]]$E
 $ErrorActionPreference='Stop'
 function Read-Measurement($Value,[string]$Label){
  if($null -eq $Value -or $Value -is [bool] -or $Value -is [array]){throw "Invalid number $Label"}
+ if($Value -is [double] -or $Value -is [single]){
+  if([double]::IsNaN($Value) -or [double]::IsInfinity($Value)){throw "Invalid number $Label"}
+  return [double]$Value
+ }
  $number=0.0
  if(![double]::TryParse([string]$Value,[Globalization.NumberStyles]::Float,[Globalization.CultureInfo]::InvariantCulture,[ref]$number) -or
    [double]::IsNaN($number) -or [double]::IsInfinity($number)){throw "Invalid number $Label"}

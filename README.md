@@ -1,4 +1,4 @@
-# UE59 Game Dev v0.8.0
+# UE59 Game Dev v0.9.0
 
 [版本差异](CHANGELOG.md) · [正式发行版](https://github.com/danchar12138/ue59-game-dev/releases/latest)
 
@@ -58,7 +58,7 @@
 用一个入口复跑整套工程测试。运行需要 UE 5.9、编译环境、GPU 和足够的空闲磁盘。仅验预检、更新及脚本时加 `-Quick`。
 
 ```powershell
-./tests/suite.ps1 -Work (Join-Path $env:TEMP ([guid]::NewGuid().ToString())) -Expected v0.8.0
+./tests/suite.ps1 -Work (Join-Path $env:TEMP ([guid]::NewGuid().ToString())) -Expected v0.9.0
 ```
 
 入口在子进程逐项检查退出码与完成标记，按执行顺序写入 `events.jsonl`，最终 `report.json` 保留首败和每步日志位置。只有对应模式的 `SUITE_OK` 和零退出码同时出现才算通过。运行中断视作未完成。`-Root` 可指定已冻结的外部版本副本，`-Expected` 对应其版本。自测故障注入仅对当前入口所在副本运行。外部快照不应包含游戏、留出题或用户数据。工程测试只覆盖列出的能力，另行评估设计和玩家体验。
@@ -67,7 +67,7 @@
 
 ```powershell
 $lab = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
-./tests/version.ps1 v0.8.0
+./tests/version.ps1 v0.9.0
 ./tests/context.ps1
 ./tests/delivery.ps1 -Work "$lab/delivery"
 ./tests/benchmark.ps1 -Work "$lab/benchmark"

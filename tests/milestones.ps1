@@ -14,6 +14,8 @@ foreach($bad in 'NaN','Infinity','1,01','1x',$null,$true,'1e500'){
  $actual[1].time=$bad
  Assert-Failure $actual 'Invalid number 1 time'
 }
+$actual[1].time=1.0400000000000003
+Assert-Failure $actual 'Outside bounds'
 $actual[1].time=1.0401
 Assert-Failure $actual 'Outside bounds'
 $actual[1].time=1
