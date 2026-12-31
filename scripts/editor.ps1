@@ -9,3 +9,4 @@ $mode=if($Render){@('-AllowCommandletRendering','-RenderOffscreen')}else{@('-nul
 & "$Engine/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" $p -run=pythonscript "-script=$s" -unattended @mode -nop4 -nosound -stdout -FullStdOutLogOutput *> $Log
 if($LASTEXITCODE -or !(Select-String -LiteralPath $Log -SimpleMatch "LogPython: $Marker") -or (Select-String -LiteralPath $Log -Pattern ': Error:|Fatal error|Ensure condition failed')){throw "Commandlet failed: $Log"}
 }
+& "$PSScriptRoot/check-bind.ps1" -Log $Log
