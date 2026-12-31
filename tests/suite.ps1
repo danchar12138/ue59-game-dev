@@ -61,7 +61,8 @@ if(!$Fault){
  }
 }
 $failed=@($rows | Where-Object failure)
-$first=if($failed.Count){$failed[0].name}
+$first=$null
+if($failed.Count){$first=$failed[0].name}
 $report=[ordered]@{mode=$mode;expected=$Expected;entryHash=(Get-FileHash "$Root/SKILL.md").Hash;seconds=$clock.Elapsed.TotalSeconds;firstFailure=$first;failures=$failed.Count;steps=$rows}
 $report | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath "$lab/report.json" -Encoding utf8
 if($failed.Count){throw "Rejected $mode run. First failure $first. See $lab/report.json"}
