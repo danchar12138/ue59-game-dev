@@ -1,15 +1,15 @@
-﻿# 无界面执行入口
+# 无界面执行入口
 
 以下操作由代理执行。使用 Windows x64 PowerShell，路径用绝对路径，日志留在项目之外的独立运行目录。先读现有工程的构建约定，复用用户指定的引擎和 SDK。遇到带空格路径时保留完整参数。
 
 ```powershell
 $tools = ./scripts/ready.ps1 -Media
-$project = ./scripts/new.ps1 -Directory $freshDirectory -Name Aurora
+$project = ./scripts/new.ps1 -Directory $freshDirectory -Name Aurora -Engine $tools.Engine
 ./scripts/ue.ps1 $project build -Engine $tools.Engine -Sdk $tools.AutoSDK
 ./scripts/editor.ps1 $project $trustedPythonFile $newLog 'LEVEL_OK' -Engine $tools.Engine
 ```
 
-- ready 按参数、注册表、标准目录找 UE。读取 Build.version 并检查工具文件。AutoSDK 采用参数、环境变量或已存在的 MapleSDK，否则由 UBT 自行查找。只有实际编译能证明编译器与 Windows SDK 可用。缺失时先查授权安装源、已有缓存和本机安装管理器。需要账号登录、商业许可或系统授权时说明具体依赖。当前无内置 UE 下载器。
+- ready 按参数、注册表、标准目录找 UE。读取 Build.version 并检查工具文件。AutoSDK 采用参数、环境变量或已存在的 MapleSDK，否则由 UBT 自行查找。只有实际编译能证明编译器与 Windows SDK 可用。UE 由用户自行准备，发现异常仅提示，不安装引擎。已有工程预检加 -Project，数值版本不匹配时停止，定制 GUID 须另核对注册路径。
 - -Media 对 Blender、FFmpeg 和 FFprobe 实际执行版本命令。缺失或不匹配时 tools.ps1 下载经验证的 Win64 固定版本，先 SHA-256 后解压，默认用户目录和本次进程 PATH。保持后续调用在同一进程，另开 shell 时重跑 ready。明确要求持久化时传 -Persist，机器级安装在经授权的管理员 PowerShell 传 -Scope Machine -Persist。版本升级先查正式发布目录和发布方散列，核验后更新脚本和测试，避免使用 nightly。
 - new 只创建 C++ 骨架，默认入口 Entry。editor 接受可信脚本，要求正常退出、无运行错误和脚本最终通过 unreal.log 输出指定标记。标记放在存盘、重载与断言之后。蓝图、材质或依赖 GPU 的逻辑需另选可实测路径。
 - 参考 tests/run.ps1 中从零制作、生成 FBX、导入与二次读回、离屏渲染、媒体检测和打包的顺序。见 examples/tide/run.ps1 的按键注入。迁移时替换专用地图、预期状态、镜头、画面判断和退出逻辑。不要向普通游戏传测试参数并期待它自动截图。
@@ -42,3 +42,10 @@ check 只核验工程文件和引擎版本。build 默认使用工程名加 Edit
 ## 并发与错误定位
 
 本机实测两个 RunUAT 同时启动会产生 ConflictingInstance。另一个工程运行 UBT 也可能让 UAT 最终报 Error_SDKNotFound。先检查更早的 UnrealBuildTool_Mutex 或 ConflictingInstance。脚本在同一 Windows 会话内为 build 和 package 共用互斥锁，等待上限 60 分钟。外部直接运行的构建不受此锁管理，遇到冲突时保留日志，等相关构建结束后复验，避免误装 SDK。
+
+## 新任务的分支处理
+
+- 辅助依赖按需安装。UBT 首个错误确认缺少编译器或 Windows SDK 时，先执行 scripts/compiler.ps1 并查 AutoSDK、已有 Visual Studio 组件。无可用工具链时用 -ResolvePackage 查 WinGet 官方目录，再用 -Install 安装 C++ Build Tools 推荐组件，实际重跑此前失败的目标。已有 AutoSDK 会优先复用。若目录失效，先检查环境配置与已有安装。不要为并发、源码或 PCH 路径错误装 SDK。该脚本的全新机器安装分支尚未实测，已有实例缺组件可能需通过微软安装器补充。
+- 新建 Windows 工程优先用短英文工作路径。MSVC C1083 且 PCH 路径乱码时，先在独立英文路径重试，保留原工程和改动，避免搬动用户目录。交付到中文路径后再次运行该副本。examples/orchard/route.ps1 支持 -Package -Archive 指定外置归档根目录。
+- 存档功能用全新测试槽和独立进程。先证明缺档不能通过读档断言，再用真实输入保存，关闭进程，重开并在第一笔操作之前比较关键字段，最后验证完成状态。尝试资源不足、容量上限、空操作、终局和重入。参考 examples/orchard。用户存档不得充当破坏性试验材料。
+- 运动场景除了静帧，还应采样连续视点。tests/motion.ps1 使用 12 帧定向移动的固定场景，编码后检查解码帧数和 11 个相邻亮度差，用冻结画面作负例。该阈值只适用于这条镜头路线。不可用于静态菜单、慢速镜头或断言实时帧率。

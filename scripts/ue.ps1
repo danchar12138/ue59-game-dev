@@ -2,11 +2,9 @@ param([Parameter(Mandatory)][string]$Project,[ValidateSet('check','build','packa
 $ErrorActionPreference='Stop'
 $p=Get-Item -LiteralPath $Project
 if($p.Extension -ne '.uproject'){throw 'Expected .uproject'}
-if(!$Engine){$Engine=(Get-ItemProperty 'HKCU:\Software\Epic Games\Unreal Engine\Builds' -ErrorAction SilentlyContinue).'5.9'}
-if(!$Engine){$Engine="$env:ProgramFiles\Epic Games\UE_5.9"}
-$v=Get-Content "$Engine/Engine/Build/Build.version" -Raw | ConvertFrom-Json
-if($v.MajorVersion -ne 5 -or $v.MinorVersion -ne 9){throw 'Expected UE 5.9'}
-if($Sdk){$env:UE_SDKS_ROOT=(Get-Item -LiteralPath $Sdk).FullName}
+$tools=& "$PSScriptRoot/ready.ps1" -Engine $Engine -Project $Project -Sdk $Sdk
+$Engine=$tools.Engine
+$v=Get-Content -LiteralPath "$Engine/Engine/Build/Build.version" -Raw | ConvertFrom-Json
 $bin="$Engine/Engine/Build/BatchFiles"
 Write-Output "UE 5.9.$($v.PatchVersion) CL $($v.Changelist) $Engine | $($p.FullName)"
 if($Action -eq 'check'){return}

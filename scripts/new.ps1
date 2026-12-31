@@ -1,6 +1,9 @@
-param([Parameter(Mandatory)][string]$Directory,[Parameter(Mandatory)][ValidatePattern('^[A-Z][A-Za-z0-9]{1,30}$')][string]$Name)
+param([Parameter(Mandatory)][string]$Directory,[Parameter(Mandatory)][ValidatePattern('^[A-Z][A-Za-z0-9]{1,30}$')][string]$Name,[string]$Engine)
 $ErrorActionPreference='Stop'
 if(Test-Path -LiteralPath $Directory){throw 'Choose a fresh project directory'}
+$null=& "$PSScriptRoot/ready.ps1" -Engine $Engine
+$full=$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Directory)
+if($full -match '[^\x00-\x7F]'){Write-Warning 'Non-ASCII project path. If MSVC C1083 shows a garbled PCH path, build in an ASCII work directory and test the relocated package.'}
 $base=(New-Item -ItemType Directory -Path $Directory).FullName
 New-Item -ItemType Directory -Path "$base/Source/$Name","$base/Content","$base/Config" | Out-Null
 @"

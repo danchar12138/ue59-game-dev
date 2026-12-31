@@ -13,12 +13,18 @@ void AProbeHUD::DrawHUD(){
   Next=Now+2; Step=1;
  }
  if(Now<Next || FScreenshotRequest::IsScreenshotRequested()) return;
- if(Step==1){
-  const FString Path=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("Probe.png"));
-  FScreenshotRequest::RequestScreenshot(Path,false,false);
-  Next=Now+1; Step=2;
- }else if(Step==2){
-  UE_LOG(LogTemp,Display,TEXT("CAPTURE_DONE")); Step=3;
+ if(Step<=12){
+  const FString Name=FString::Printf(TEXT("View%02d.png"),Step);
+  FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/Name),false,false);
+  UE_LOG(LogTemp,Display,TEXT("VIEW_FRAME %d"),Step);
+  Next=Now+0.08; Step+=100;
+ }else if(Step>=101){
+  Step-=99;
+  const FVector Eye(-154,(Step-1)*5,90);
+  PlayerOwner->GetViewTarget()->SetActorLocation(Eye);
+  Next=Now+0.12;
+ }else if(Step==13){
+  UE_LOG(LogTemp,Display,TEXT("CAPTURE_DONE")); Step=14;
   FPlatformMisc::RequestExit(false);
  }
 }

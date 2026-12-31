@@ -21,3 +21,6 @@ try{
 & ffmpeg.exe -nostdin -v error -f lavfi -i color=black:size=1280x720 -frames:v 1 "$root/black.png"
 if($LASTEXITCODE){throw 'Could not generate black frame'}
 Assert-Rejection {& "$PSScriptRoot/media.ps1" "$root/black.png" "$root/black.mp4"} 'Missing central beacon contrast'
+$still=New-Item -ItemType Directory -Path "$root/frozen"
+foreach($n in 1..12){Copy-Item -LiteralPath "$skill/evidence/beacon.png" -Destination (Join-Path $still.FullName ('View{0:00}.png' -f $n))}
+Assert-Rejection {& "$PSScriptRoot/motion.ps1" $still.FullName} 'Frozen sequence'

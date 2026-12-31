@@ -4,7 +4,7 @@ $skill=Split-Path (Split-Path $PSScriptRoot)
 if(Test-Path -LiteralPath $Work){throw 'Choose a fresh sample directory'}
 $tools=& "$skill/scripts/ready.ps1" -Engine $Engine -Sdk $Sdk
 $root=(New-Item -ItemType Directory -Path $Work).FullName
-$project=& "$skill/scripts/new.ps1" -Directory "$root/Tide" -Name Tide
+$project=& "$skill/scripts/new.ps1" -Directory "$root/Tide" -Name Tide -Engine $tools.Engine
 Copy-Item "$PSScriptRoot/Tide.*" "$root/Tide/Source/Tide"
 Add-Content "$root/Tide/Config/DefaultEngine.ini" 'GlobalDefaultGameMode=/Script/Tide.TideMode' -Encoding ascii
 & "$skill/scripts/ue.ps1" $project build -Engine $tools.Engine -Sdk $tools.AutoSDK *> "$root/build.log"
